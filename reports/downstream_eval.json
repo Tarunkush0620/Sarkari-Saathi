@@ -1,0 +1,210 @@
+{
+  "query_count": 15,
+  "retrieval_recall_at_1_pct": 80.0,
+  "retrieval_recall_at_3_pct": 93.3,
+  "retrieval_mrr_at_5": 0.883,
+  "before_avg_completeness_pct": 44.0,
+  "after_avg_completeness_pct": 98.7,
+  "before_structured_pct": 0.0,
+  "after_structured_pct": 100.0,
+  "before_avg_words": 36.6,
+  "after_avg_words": 867.1,
+  "per_query": [
+    {
+      "query": "मैं गांव में रहता हूँ और भूमिहीन मजदूर हूँ, दुर्घटना या मृत्यु बीमा कौन सी योजना देगी?",
+      "expected_slugs": [
+        "aaby"
+      ],
+      "top1_slug": "baepsicodouldwact",
+      "top1_name": "Burial and Ex-gratia Payment Scheme in Case of Death of Unregistered Laborer During Work at Construction Site",
+      "hit_rank": 4,
+      "before_completeness_pct": 20.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 36,
+      "after_words": 939
+    },
+    {
+      "query": "60 साल की उम्र के बाद हर महीने 1000 से 5000 रुपये पेंशन किस योजना में मिलती है?",
+      "expected_slugs": [
+        "apy"
+      ],
+      "top1_slug": "apy",
+      "top1_name": "Atal Pension Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 40.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 35,
+      "after_words": 1017
+    },
+    {
+      "query": "ESIC वाली प्राइवेट नौकरी छूटने पर कितने दिन तक बेरोजगारी भत्ता मिलता है?",
+      "expected_slugs": [
+        "abvky"
+      ],
+      "top1_slug": "abvky",
+      "top1_name": "Atal Beemit Vyakti Kalyan Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 60.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 40,
+      "after_words": 1050
+    },
+    {
+      "query": "गाँव के गरीब बेरोजगार युवाओं को मुफ्त ट्रेनिंग और नौकरी दिलाने वाली योजना कौन सी है?",
+      "expected_slugs": [
+        "ddugku"
+      ],
+      "top1_slug": "ddukk-msc",
+      "top1_name": "Deen Dayal Upadhyay Kaushal Kendra (DDUKK)- Mega Skill Centre",
+      "hit_rank": 2,
+      "before_completeness_pct": 0.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 22,
+      "after_words": 894
+    },
+    {
+      "query": "मेरी इकलौती बेटी ने CBSE 10वीं में 78% नंबर लाए हैं और 11वीं में पढ़ती है, छात्रवृत्ति मिलेगी?",
+      "expected_slugs": [
+        "msssgc"
+      ],
+      "top1_slug": "msssgc",
+      "top1_name": "CBSE Merit Scholarship Scheme For Single Girl Child",
+      "hit_rank": 1,
+      "before_completeness_pct": 80.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 35,
+      "after_words": 899
+    },
+    {
+      "query": "40% से ज्यादा दिव्यांग छात्र डिप्लोमा इंजीनियरिंग कर रहा है, सालाना कितनी स्कॉलरशिप मिलेगी?",
+      "expected_slugs": [
+        "sak-dip",
+        "sak-deg"
+      ],
+      "top1_slug": "sak-dip",
+      "top1_name": "AICTE – Saksham Scholarship Scheme For Specially-Abled Student (Diploma)",
+      "hit_rank": 1,
+      "before_completeness_pct": 60.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 33,
+      "after_words": 748
+    },
+    {
+      "query": "झारखंड में कच्चा मकान है, तीन कमरों का पक्का घर बनाने के लिए कितनी मदद मिलती है?",
+      "expected_slugs": [
+        "aay"
+      ],
+      "top1_slug": "aay",
+      "top1_name": "Abua Awas Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 40.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 46,
+      "after_words": 660
+    },
+    {
+      "query": "राजस्थान में महिला को खुद का बिजनेस शुरू करने के लिए कितना लोन और मार्जिन मनी मिलती है?",
+      "expected_slugs": [
+        "imspesy"
+      ],
+      "top1_slug": "imspesy",
+      "top1_name": "Indira Mahila Shakti Udyam Protsahan Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 60.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 43,
+      "after_words": 865
+    },
+    {
+      "query": "मध्य प्रदेश में गरीब परिवार का बिजली बिल 150 यूनिट से कम आता है, कौन सी छूट है?",
+      "expected_slugs": [
+        "agjy"
+      ],
+      "top1_slug": "agjy",
+      "top1_name": "Atal Graha Jyoti Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 20.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 34,
+      "after_words": 720
+    },
+    {
+      "query": "मध्य प्रदेश में कुपोषित छोटे बच्चों का NRC में मुफ्त इलाज किस योजना से होता है?",
+      "expected_slugs": [
+        "bsymp"
+      ],
+      "top1_slug": "bsymp",
+      "top1_name": "Bal Shakti Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 40.0,
+      "after_completeness_pct": 80.0,
+      "before_words": 43,
+      "after_words": 1126
+    },
+    {
+      "query": "छत्तीसगढ़ में महिला मजदूरों को मुफ्त सिलाई मशीन किस योजना के तहत मिलती है?",
+      "expected_slugs": [
+        "aksmsy"
+      ],
+      "top1_slug": "aksmsy",
+      "top1_name": "Asangathit Karmakaar Silai Machine Sahayata Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 60.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 35,
+      "after_words": 810
+    },
+    {
+      "query": "छत्तीसगढ़ में महिलाओं के इलाज के लिए घर के पास मोबाइल मेडिकल वैन कैंप कौन सी योजना है?",
+      "expected_slugs": [
+        "ddmcs"
+      ],
+      "top1_slug": "ddmcs",
+      "top1_name": "Dai Didi Mobile Clinic Scheme",
+      "hit_rank": 1,
+      "before_completeness_pct": 20.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 35,
+      "after_words": 817
+    },
+    {
+      "query": "हरियाणा में 1.80 लाख से कम आय वाले परिवार में मृत्यु होने पर मुआवजा योजना क्या है?",
+      "expected_slugs": [
+        "dayalu"
+      ],
+      "top1_slug": "dayalu",
+      "top1_name": "Deen Dayal Upadhyaya Antyodaya Parivar Suraksha Yojana (DAYALU)",
+      "hit_rank": 1,
+      "before_completeness_pct": 80.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 39,
+      "after_words": 738
+    },
+    {
+      "query": "दिल्ली के सरकारी अस्पताल में गंभीर बीमारी के मुफ्त इलाज के लिए 5 लाख सहायता किस योजना में है?",
+      "expected_slugs": [
+        "dak"
+      ],
+      "top1_slug": "dan",
+      "top1_name": "Delhi Arogya Nidhi",
+      "hit_rank": 2,
+      "before_completeness_pct": 40.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 34,
+      "after_words": 998
+    },
+    {
+      "query": "Delhi SC ST OBC minority loan 6 percent interest small shop",
+      "expected_slugs": [
+        "dsy"
+      ],
+      "top1_slug": "dsy",
+      "top1_name": "Dilli Swarojgar Yojna",
+      "hit_rank": 1,
+      "before_completeness_pct": 40.0,
+      "after_completeness_pct": 100.0,
+      "before_words": 39,
+      "after_words": 725
+    }
+  ]
+}

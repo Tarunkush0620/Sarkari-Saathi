@@ -1,0 +1,4 @@
+streamlit>=1.38.0
+rapidfuzz>=3.9.0
+adaption>=0.1.0
+pytest>=8.0.0
