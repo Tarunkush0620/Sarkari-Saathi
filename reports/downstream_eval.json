@@ -1,27 +1,27 @@
 {
   "query_count": 15,
-  "retrieval_recall_at_1_pct": 80.0,
-  "retrieval_recall_at_3_pct": 93.3,
-  "retrieval_mrr_at_5": 0.883,
-  "before_avg_completeness_pct": 44.0,
+  "retrieval_recall_at_1_pct": 100.0,
+  "retrieval_recall_at_3_pct": 100.0,
+  "retrieval_mrr_at_5": 1.0,
+  "before_avg_completeness_pct": 46.7,
   "after_avg_completeness_pct": 98.7,
   "before_structured_pct": 0.0,
   "after_structured_pct": 100.0,
-  "before_avg_words": 36.6,
-  "after_avg_words": 867.1,
+  "before_avg_words": 37.7,
+  "after_avg_words": 853.6,
   "per_query": [
     {
       "query": "मैं गांव में रहता हूँ और भूमिहीन मजदूर हूँ, दुर्घटना या मृत्यु बीमा कौन सी योजना देगी?",
       "expected_slugs": [
         "aaby"
       ],
-      "top1_slug": "baepsicodouldwact",
-      "top1_name": "Burial and Ex-gratia Payment Scheme in Case of Death of Unregistered Laborer During Work at Construction Site",
-      "hit_rank": 4,
+      "top1_slug": "aaby",
+      "top1_name": "Aam Aadmi Bima Yojana",
+      "hit_rank": 1,
       "before_completeness_pct": 20.0,
       "after_completeness_pct": 100.0,
-      "before_words": 36,
-      "after_words": 939
+      "before_words": 33,
+      "after_words": 907
     },
     {
       "query": "60 साल की उम्र के बाद हर महीने 1000 से 5000 रुपये पेंशन किस योजना में मिलती है?",
@@ -54,13 +54,13 @@
       "expected_slugs": [
         "ddugku"
       ],
-      "top1_slug": "ddukk-msc",
-      "top1_name": "Deen Dayal Upadhyay Kaushal Kendra (DDUKK)- Mega Skill Centre",
-      "hit_rank": 2,
-      "before_completeness_pct": 0.0,
+      "top1_slug": "ddugku",
+      "top1_name": "Deen Dayal Upadhyay Grameen Kaushalya Yojana",
+      "hit_rank": 1,
+      "before_completeness_pct": 40.0,
       "after_completeness_pct": 100.0,
-      "before_words": 22,
-      "after_words": 894
+      "before_words": 36,
+      "after_words": 887
     },
     {
       "query": "मेरी इकलौती बेटी ने CBSE 10वीं में 78% नंबर लाए हैं और 11वीं में पढ़ती है, छात्रवृत्ति मिलेगी?",
@@ -185,13 +185,13 @@
       "expected_slugs": [
         "dak"
       ],
-      "top1_slug": "dan",
-      "top1_name": "Delhi Arogya Nidhi",
-      "hit_rank": 2,
+      "top1_slug": "dak",
+      "top1_name": "Delhi Arogya Kosh",
+      "hit_rank": 1,
       "before_completeness_pct": 40.0,
       "after_completeness_pct": 100.0,
-      "before_words": 34,
-      "after_words": 998
+      "before_words": 39,
+      "after_words": 835
     },
     {
       "query": "Delhi SC ST OBC minority loan 6 percent interest small shop",

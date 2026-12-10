@@ -41,7 +41,7 @@
       "official_ref": 100.0
     },
     "overall_completeness_pct": 99.6,
-    "grounding_number_retention_pct": 75.2
+    "grounding_number_retention_pct": 83.5
   },
   "adaption_platform_report": {
     "dataset_id": "72176299-c787-4dce-82c8-cf5ce88c2bef",

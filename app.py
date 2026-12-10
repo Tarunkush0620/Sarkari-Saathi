@@ -13,10 +13,13 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import streamlit as st
 from rapidfuzz import fuzz
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 DATA_DIR = Path("data")
 REPORTS_DIR = Path("reports")
@@ -46,7 +49,11 @@ HI_EN_SYNONYMS: dict[str, list[str]] = {
     "मध्य": ["madhya", "मध्य"],
     "उत्तराखंड": ["uttarakhand", "उत्तराखंड"],
     "बिहार": ["bihar", "बिहार"],
-    "भूमिहीन": ["landless", "aabY", "ग्रामीण"],
+    "भूमिहीन": ["landless", "aabY", "ग्रामीण", "आम आदमी"],
+    "लाख": ["lakh", "lac", "lacs", "लाख"],
+    "प्रशिक्षण": ["training", "skill", "कौशल"],
+    "बेरोजगार": ["unemployed", "skill", "कौशल", "रोजगार"],
+    "मुफ्त": ["free", "निःशुल्क", "मुफ्त"],
 }
 
 SAMPLE_QUERIES = [
@@ -126,6 +133,10 @@ def load_records() -> tuple[list[dict], bool, dict | None]:
                 "eligibility_text": meta.get("eligibility_text", ""),
                 "documents_required": meta.get("documents_required", ""),
                 "application_process": meta.get("application_process", ""),
+                "beneficiary_type": meta.get("beneficiary_type", ""),
+                "eligibility_gender": meta.get("eligibility_gender"),
+                "eligibility_bpl": meta.get("eligibility_bpl"),
+                "eligibility_disability": meta.get("eligibility_disability"),
                 "in_hindi_curated": True,
             }
         )
@@ -151,6 +162,10 @@ def load_records() -> tuple[list[dict], bool, dict | None]:
                 "eligibility_text": meta.get("eligibility_text", ""),
                 "documents_required": meta.get("documents_required", ""),
                 "application_process": meta.get("application_process", ""),
+                "beneficiary_type": meta.get("beneficiary_type", ""),
+                "eligibility_gender": meta.get("eligibility_gender"),
+                "eligibility_bpl": meta.get("eligibility_bpl"),
+                "eligibility_disability": meta.get("eligibility_disability"),
                 "in_hindi_curated": False,
             }
         )
@@ -165,7 +180,31 @@ def expand_query_terms(query: str) -> list[str]:
     for tok in tokens:
         if tok in HI_EN_SYNONYMS:
             expanded.extend(HI_EN_SYNONYMS[tok])
+    # Normalize "5 लाख" -> "5 लाख" / "5 lakh" / "500000"
+    for num_str, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(लाख|lakh|lakhs)", query, flags=re.IGNORECASE):
+        expanded.append(f"{num_str} {unit.lower()}")
+        expanded.append(f"{num_str} लाख")
+        expanded.append(f"{num_str} lakh")
+        try:
+            scaled = str(round(float(num_str) * 100_000))
+            expanded.append(scaled)
+        except ValueError:
+            pass
     return list(dict.fromkeys(expanded))
+
+
+def _record_core_text(rec: dict) -> str:
+    return " ".join(
+        [
+            rec["scheme_name"],
+            rec["state"],
+            rec["category"],
+            rec["hi_prompt_before"],
+            rec["hi_completion_before"],
+            rec["en_prompt"],
+            rec["en_completion"],
+        ]
+    ).lower()
 
 
 def rank_records(
@@ -177,39 +216,95 @@ def rank_records(
 ) -> list[tuple[float, dict]]:
     terms = expand_query_terms(query)
     q_low = query.lower().strip()
+    q_expanded = " ".join([q_low] + terms)
+
+    filtered = [
+        rec
+        for rec in records
+        if (state_filter == "All" or rec["state"] == state_filter)
+        and (category_filter == "All" or category_filter.lower() in rec["category"].lower())
+    ]
+    if not filtered:
+        return []
+
+    core_docs = [_record_core_text(rec) for rec in filtered]
+    vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1)
+    doc_mat = vec.fit_transform(core_docs)
+    q_vec = vec.transform([q_expanded])
+    tfidf_sims = cosine_similarity(q_vec, doc_mat).flatten()
+
     scored: list[tuple[float, dict]] = []
-
-    for rec in records:
-        if state_filter != "All" and rec["state"] != state_filter:
-            continue
-        if category_filter != "All" and category_filter.lower() not in rec["category"].lower():
-            continue
-
-        searchable = " ".join(
-            [
-                rec["scheme_name"],
-                rec["state"],
-                rec["category"],
-                rec["hi_prompt_before"],
-                rec["hi_completion_before"],
-                rec["hi_completion_after"],
-                rec["en_prompt"],
-                rec["en_completion"],
-            ]
-        ).lower()
-
-        kw_hits = sum(1 for t in terms if t in searchable)
+    for rec, core, sim in zip(filtered, core_docs, tfidf_sims):
+        core_hits = sum(1 for t in terms if t in core)
+        body_text = (rec["hi_completion_after"] or "").lower()
+        body_hits = sum(1 for t in terms if t in body_text)
         fuzzy_hi = fuzz.token_set_ratio(q_low, (rec["hi_prompt_before"] + " " + rec["hi_completion_before"]).lower())
         fuzzy_en = fuzz.token_set_ratio(q_low, (rec["scheme_name"] + " " + rec["en_completion"]).lower())
 
-        score = kw_hits * 18.0 + 0.55 * max(fuzzy_hi, fuzzy_en)
+        score = (
+            float(sim) * 85.0
+            + core_hits * 16.0
+            + body_hits * 3.0
+            + 0.35 * max(fuzzy_hi, fuzzy_en)
+        )
         if rec["in_hindi_curated"]:
-            score += 12.0  # Prefer curated Hindi Q&A matches when relevance is close
-        if score > 20:
+            score += 10.0
+        if score > 22.0:
             scored.append((score, rec))
 
     scored.sort(key=lambda x: x[0], reverse=True)
     return scored[:top_k]
+
+
+PROFILE_KEYWORDS: dict[str, list[str]] = {
+    "सभी (All Citizens)": [],
+    "किसान / ग्रामीण (Farmer / Rural)": ["farmer", "agri", "rural", "dairy", "ग्रामीण", "किसान", "कृषि", "डेयरी"],
+    "निर्माण / असंगठित मजदूर (Worker)": ["worker", "labour", "construction", "unorganized", "मजदूर", "श्रमिक", "असंगठित", "कर्मकार"],
+    "छात्र / छात्रा (Student)": ["student", "scholarship", "education", "छात्र", "छात्रा", "छात्रवृत्ति", "डिप्लोमा", "डिग्री"],
+    "महिला / स्वयं सहायता समूह (Women / SHG)": ["women", "girl", "shg", "महिला", "बेटी", "छात्रा", "स्वयं सहायता"],
+    "वरिष्ठ नागरिक / पेंशन (Senior Citizen)": ["senior", "pension", "वरिष्ठ", "पेंशन", "60"],
+    "दिव्यांगजन (Person with Disability)": ["disab", "pwd", "specially-abled", "दिव्यांग"],
+    "छोटा व्यापार / उद्यमी (Entrepreneur / Vendor)": ["loan", "vendor", "entrepreneur", "business", "msme", "ऋण", "लोन", "व्यापार", "उद्यम"],
+}
+
+
+def filter_eligible_schemes(
+    records: list[dict],
+    user_state: str,
+    profile: str,
+    bpl_only: bool,
+    disability_only: bool,
+    women_only: bool,
+) -> list[dict]:
+    """Match Central + selected-State schemes against structured citizen attributes."""
+    kws = PROFILE_KEYWORDS.get(profile, [])
+    matched: list[dict] = []
+    for rec in records:
+        if user_state != "All" and rec["state"] not in {"Central", user_state}:
+            continue
+        if bpl_only and not rec.get("eligibility_bpl"):
+            continue
+        if disability_only and not rec.get("eligibility_disability"):
+            continue
+        if women_only and str(rec.get("eligibility_gender") or "").lower() not in {"female", "women"}:
+            continue
+
+        haystack = " ".join(
+            [
+                rec["scheme_name"],
+                rec["category"],
+                rec.get("beneficiary_type", ""),
+                rec["hi_prompt_before"],
+                rec["en_completion"],
+                rec["eligibility_text"],
+            ]
+        ).lower()
+        if kws and not any(k in haystack for k in kws):
+            continue
+        matched.append(rec)
+
+    matched.sort(key=lambda r: (not r["in_hindi_curated"], r["state"] == "Central", r["scheme_name"]))
+    return matched
 
 
 def main() -> None:
@@ -239,9 +334,10 @@ def main() -> None:
             "Once you export your Adaption run to `data/adapted_civic_schemes_hi.csv`, this demo automatically upgrades to Adaption-enhanced answers."
         )
 
-    tab_chat, tab_eval, tab_about = st.tabs(
+    tab_chat, tab_elig, tab_eval, tab_about = st.tabs(
         [
             "💬 योजना खोजें (Ask Assistant)",
+            "🎯 मेरे लिए योजना (Eligibility Finder)",
             "📊 Before vs After Evaluation",
             "📘 Methodology & License",
         ]
@@ -319,6 +415,63 @@ def main() -> None:
                         if rec["official_url"]:
                             st.markdown(f"🔗 **Official Portal:** [{rec['official_url']}]({rec['official_url']})")
 
+    with tab_elig:
+        st.subheader("🎯 मेरे लिए सही सरकारी योजना खोजें (Guided Eligibility Finder)")
+        st.caption(
+            "अपना राज्य, श्रेणी और स्थिति चुनें — सहायक-HI आपके राज्य की तथा केंद्रीय (Central) पात्र योजनाओं की सूची तैयार करेगा।"
+        )
+        ec1, ec2 = st.columns(2)
+        user_state = ec1.selectbox("आपका राज्य / केंद्र शासित प्रदेश (Your State/UT)", states, index=0, key="elig_state")
+        user_profile = ec2.selectbox(
+            "नागरिक समूह / आवश्यकता (Citizen Profile)",
+            list(PROFILE_KEYWORDS.keys()),
+            index=0,
+            key="elig_profile",
+        )
+        ef1, ef2, ef3 = st.columns(3)
+        bpl_only = ef1.checkbox("केवल BPL / कम आय योजनाएं", value=False)
+        disability_only = ef2.checkbox("केवल दिव्यांगजन (PwD) योजनाएं", value=False)
+        women_only = ef3.checkbox("केवल महिला-केंद्रित योजनाएं", value=False)
+
+        matched_elig = filter_eligible_schemes(
+            records,
+            user_state=user_state,
+            profile=user_profile,
+            bpl_only=bpl_only,
+            disability_only=disability_only,
+            women_only=women_only,
+        )
+        st.markdown(f"**मिले हुए संभावित विकल्प: {len(matched_elig)} योजनाएं** (शीर्ष 10 नीचे दिखाए गए हैं)")
+        if not matched_elig:
+            st.warning("इन विशेष फ़िल्टर से कोई योजना नहीं मिली। कृपया कुछ चेकबॉक्स हटाकर पुनः खोजें।")
+        else:
+            checklist_lines = [
+                f"Sahayak-HI Eligibility Checklist | State: {user_state} | Profile: {user_profile}",
+                "=" * 65,
+                "",
+            ]
+            for rec in matched_elig[:10]:
+                checklist_lines.append(f"- {rec['scheme_name']} ({rec['state']})")
+                if rec["official_url"]:
+                    checklist_lines.append(f"  Portal: {rec['official_url']}")
+                with st.expander(f"**{rec['scheme_name']}** · `{rec['state']}` · `{rec['category']}`"):
+                    if rec["hi_completion_after"]:
+                        st.write(rec["hi_completion_after"])
+                    elif rec["hi_completion_before"]:
+                        st.write(rec["hi_completion_before"])
+                    else:
+                        st.write(rec["en_completion"])
+                        st.caption(f"Eligibility: {rec['eligibility_text'][:400]}")
+                    if rec["official_url"]:
+                        st.markdown(f"🔗 **Official Portal:** [{rec['official_url']}]({rec['official_url']})")
+
+            st.download_button(
+                "📥 डाउनलोड पात्रता चेकलिस्ट (.txt)",
+                data="\n".join(checklist_lines).encode("utf-8"),
+                file_name="sahayak_hi_eligibility_checklist.txt",
+                mime="text/plain",
+            )
+
     with tab_eval:
         st.subheader("Independent Before vs. After Dataset Evaluation")
         if eval_summary:
@@ -327,11 +480,22 @@ def main() -> None:
             adaption_rep = eval_summary.get("adaption_platform_report")
 
             if adaption_rep:
-                st.markdown("#### Adaption Platform Quality Score")
+                st.markdown("#### Adaption Platform Quality Score (Track A: 50 Curated Hindi)")
                 ac1, ac2, ac3 = st.columns(3)
                 ac1.metric("Score Before", adaption_rep.get("score_before", "N/A"))
                 ac2.metric("Score After", adaption_rep.get("score_after", "N/A"))
-                ac3.metric("Improvement", f"{adaption_rep.get('improvement_percent', 'N/A')}%")
+                ac3.metric("Improvement", f"+{adaption_rep.get('improvement_percent', 'N/A')}%")
+
+            tb_path = REPORTS_DIR / "track_b_evaluation.json"
+            if tb_path.exists():
+                tb = json.loads(tb_path.read_text(encoding="utf-8"))
+                tba = tb.get("adaption_platform_report", {})
+                st.markdown("#### Adaption Platform Score (Track B: 150 → 300 Bilingual `IN/hi`)")
+                tc1, tc2, tc3, tc4 = st.columns(4)
+                tc1.metric("Score Before", tba.get("score_before", "N/A"))
+                tc2.metric("Score After", tba.get("score_after", "N/A"))
+                tc3.metric("Improvement", f"+{tba.get('improvement_percent', 'N/A')}%")
+                tc4.metric("hi-Deva-IN Completeness", f"{tb['after_hi_150']['overall_completeness_pct']}%")
 
             st.markdown("#### Independent Rubric Metrics")
             m1, m2, m3, m4 = st.columns(4)

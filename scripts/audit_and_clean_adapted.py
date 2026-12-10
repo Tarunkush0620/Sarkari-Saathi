@@ -13,7 +13,7 @@ import csv
 import re
 from pathlib import Path
 
-from scripts.evaluate_datasets import NUMBER_RE, load_adapted_aligned, normalize_number
+from scripts.evaluate_datasets import extract_normalized_numbers, load_adapted_aligned
 
 TYPO_FIXES: dict[str, str] = {
     "ओबोसी": "ओबीसी",
@@ -66,12 +66,8 @@ def main() -> None:
             typo_fix_count += 1
 
         meta = by_prompt.get((row.get("prompt") or "").strip(), {})
-        seed_nums = {
-            normalize_number(n)
-            for n in NUMBER_RE.findall(meta.get("completion", ""))
-            if len(normalize_number(n)) >= 2
-        }
-        comp_nums = {normalize_number(n) for n in NUMBER_RE.findall(ec_clean)}
+        seed_nums = extract_normalized_numbers(meta.get("completion", ""), min_digits=2)
+        comp_nums = extract_normalized_numbers(ec_clean, min_digits=1)
         missing_nums = sorted(seed_nums - comp_nums)
 
         notes: list[str] = []

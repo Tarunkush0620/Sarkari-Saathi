@@ -158,6 +158,49 @@ def normalize_number(raw: str) -> str:
     return raw.replace(",", "").rstrip(".")
 
 
+UNIT_SCALE_RE = re.compile(
+    r"(\d[\d,]*(?:\.\d+)?)\s*(लाख|करोड़|करोड़|हजार|हज़ार|lakh|lakhs|crore|crores|thousand)",
+    re.IGNORECASE,
+)
+
+
+def extract_normalized_numbers(text: str, min_digits: int = 1) -> set[str]:
+    """Extract numeric values, normalizing Indian lakh/crore/thousand phrases."""
+    values: set[str] = set()
+    multipliers = {
+        "लाख": 100_000,
+        "lakh": 100_000,
+        "lakhs": 100_000,
+        "करोड़": 10_000_000,
+        "करोड़": 10_000_000,
+        "crore": 10_000_000,
+        "crores": 10_000_000,
+        "हजार": 1_000,
+        "हज़ार": 1_000,
+        "thousand": 1_000,
+    }
+    for num_str, unit in UNIT_SCALE_RE.findall(text):
+        cleaned = normalize_number(num_str)
+        try:
+            scaled = round(float(cleaned) * multipliers[unit.lower()])
+            values.add(str(scaled))
+        except ValueError:
+            pass
+
+    for raw in NUMBER_RE.findall(text):
+        cleaned = normalize_number(raw)
+        if len(cleaned) >= min_digits:
+            values.add(cleaned)
+            if "." in cleaned:
+                try:
+                    fval = float(cleaned)
+                    if fval.is_integer():
+                        values.add(str(int(fval)))
+                except ValueError:
+                    pass
+    return values
+
+
 def compute_metrics(
     name: str,
     rows: list[tuple[str, str]],
@@ -191,12 +234,8 @@ def compute_metrics(
         matched_nums = 0
         total_nums = 0
         for row_meta, (_, comp) in zip(seed_bilingual, rows):
-            seed_nums = {
-                normalize_number(num)
-                for num in NUMBER_RE.findall(row_meta.get("completion", ""))
-                if len(normalize_number(num)) >= 2
-            }
-            comp_nums = {normalize_number(num) for num in NUMBER_RE.findall(comp)}
+            seed_nums = extract_normalized_numbers(row_meta.get("completion", ""), min_digits=2)
+            comp_nums = extract_normalized_numbers(comp, min_digits=1)
             total_nums += len(seed_nums)
             matched_nums += len(seed_nums & comp_nums)
         if total_nums > 0:

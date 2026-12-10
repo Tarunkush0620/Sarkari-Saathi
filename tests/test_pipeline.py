@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import load_records, rank_records  # noqa: E402
+from app import filter_eligible_schemes, load_records, rank_records  # noqa: E402
 from scripts.evaluate_datasets import compute_metrics, load_csv_pairs  # noqa: E402
 
 
@@ -61,13 +61,42 @@ def test_assistant_retrieval_hindi_and_english() -> None:
     assert "अबुआ" in abua["hi_completion_after"]
 
     assert (ROOT / "data" / "adapted_civic_schemes_hi_v2.csv").exists()
+    assert (ROOT / "data" / "adapted_civic_schemes_localized_300.csv").exists()
     assert (ROOT / "reports" / "downstream_eval.json").exists()
+    assert (ROOT / "reports" / "track_b_evaluation.json").exists()
     assert (ROOT / "reports" / "figures" / "adaption_and_completeness_comparison.png").exists()
     assert (ROOT / "reports" / "figures" / "section_coverage_breakdown.png").exists()
+
+    ds = json.loads((ROOT / "reports" / "downstream_eval.json").read_text(encoding="utf-8"))
+    assert ds["retrieval_recall_at_1_pct"] == 100.0
 
     en_matches = rank_records(records, "Atal Pension Yojana", "All", "All", top_k=3)
     assert en_matches
     assert en_matches[0][1]["slug"] == "apy"
+
+
+def test_eligibility_finder_filters() -> None:
+    records, _, _ = load_records()
+    jharkhand_housing = filter_eligible_schemes(
+        records,
+        user_state="Jharkhand",
+        profile="सभी (All Citizens)",
+        bpl_only=False,
+        disability_only=False,
+        women_only=False,
+    )
+    assert any(r["slug"] == "aay" for r in jharkhand_housing)
+
+    women_only = filter_eligible_schemes(
+        records,
+        user_state="Rajasthan",
+        profile="महिला / स्वयं सहायता समूह (Women / SHG)",
+        bpl_only=False,
+        disability_only=False,
+        women_only=True,
+    )
+    assert women_only
+    assert all(str(r.get("eligibility_gender") or "").lower() in {"female", "women"} for r in women_only)
 
 
 if __name__ == "__main__":
@@ -79,5 +108,7 @@ if __name__ == "__main__":
     print("PASS: test_evaluation_metrics_run_cleanly")
     test_assistant_retrieval_hindi_and_english()
     print("PASS: test_assistant_retrieval_hindi_and_english")
+    test_eligibility_finder_filters()
+    print("PASS: test_eligibility_finder_filters")
     print("ALL TESTS PASSED")
 
