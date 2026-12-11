@@ -20,8 +20,11 @@ Deadline: **December 15, 2026, 11:59 PM IST** (One team · One entry · One plat
 - [ ] Add Adaption dashboard screenshots to `reports/screenshots/`.
 
 ## Step 4: Publish Public Link & Submit Demo
-1. Verify the demo locally: `streamlit run app.py`
-2. Push this entire folder to a **public GitHub repository** (or Hugging Face repo). *(Do NOT commit any API keys.)*
-3. *(Recommended)* Deploy `app.py` for free on **Streamlit Community Cloud** or **Hugging Face Spaces** and add the live URL to `README.md` (or record a 2-minute demo video and link it in `README.md`).
-4. Open your public repo link in an **Incognito/Private browser window** to confirm judges can view everything without signing in.
-5. Submit **one link** on **one platform only** (Unstop OR `https://app.hackyard.org/e/adaption-labs`) before **Dec 15, 2026, 11:59 PM IST**.
+1. [x] Pushed public GitHub repository: `https://github.com/Tarunkush0620/Sarkari-Saathi`
+2. [x] Deployed live full-stack demo on Vercel: `https://sarkari-saathi-mujq.vercel.app/`
+3. [x] Recorded 1440×900 demo walkthrough video: `reports/demo/sarkari_saathi_demo.mp4`
+4. [ ] Revoke/rotate your shared Adaption API key under **Settings > API Keys** at `https://adaptionlabs.ai/app`.
+5. [ ] Add Adaption dashboard/Measure screenshots to `reports/screenshots/` and push (recommended).
+6. [ ] Open `https://github.com/Tarunkush0620/Sarkari-Saathi` and `https://sarkari-saathi-mujq.vercel.app/` in an **Incognito/Private browser window** to confirm judges can view everything without signing in.
+7. [ ] Confirm Account Verification Google Form PDF covers both `Tarun Kushwaha` and `Kritika Jha`.
+8. [ ] Submit **one link** (`https://github.com/Tarunkush0620/Sarkari-Saathi`) on **one platform only** (Unstop OR `https://app.hackyard.org/e/adaption-labs`) before **Dec 15, 2026, 11:59 PM IST**.

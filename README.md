@@ -3,7 +3,7 @@
 > **Adaption Dataset Challenge 2026** (Hackyard × Adaption) · **Team:** `Striver` (`Tarun Kushwaha`, `Kritika Jha`)  
 > Building an accessible, citizen-ready Hindi instruction-tuning dataset and Q&A assistant for Indian Central & State Government welfare schemes.
 
-- **Live Assistant Demo:** `<ADD_STREAMLIT_CLOUD_OR_HF_SPACES_URL>` *(run locally via `python -B -m uvicorn api:app --port 8000` or `python -B -m streamlit run app.py`)*
+- **Live Assistant Demo:** https://sarkari-saathi-mujq.vercel.app/ *(React + TypeScript + FastAPI on Vercel)*
 - **Recorded Demo Walkthrough:** [reports/demo/sarkari_saathi_demo.mp4](reports/demo/sarkari_saathi_demo.mp4) *(1440×900 H.264 walkthrough across all tabs)*
 - **Adaption Dataset IDs:** Track A `72176299-c787-4dce-82c8-cf5ce88c2bef` (`+31.7%`) · Track B `27ad8900-da74-4569-a592-99155336c4bf` (`+112.5%`, `150 → 300` bilingual `IN/hi`)
 
