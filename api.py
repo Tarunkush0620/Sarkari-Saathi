@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import filter_eligible_schemes, load_records, rank_records
+from core import filter_eligible_schemes, load_records, rank_records
 
 app = FastAPI(title="Sarkari Saathi · Sahayak-HI API", version="1.0.0")
 app.add_middleware(

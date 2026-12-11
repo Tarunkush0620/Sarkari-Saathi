@@ -109,13 +109,6 @@ export default function App() {
       setSelectedSlug(localResults[0].slug);
     }
 
-    const isLocalHost =
-      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (!isLocalHost) {
-      setApiMode('local');
-      return;
-    }
-
     const params = new URLSearchParams({
       q: trimmed,
       state: stateFilter,

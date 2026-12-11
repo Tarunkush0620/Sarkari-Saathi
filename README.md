@@ -156,10 +156,11 @@ pip install -r requirements.txt
 cd web && npm install && npm run build && cd ..
 python -B -m uvicorn api:app --host 0.0.0.0 --port 8000
 ```
-Open `http://localhost:8000` (deployable on Vercel as a static TypeScript SPA using `web/` or full-stack with `api.py`).
+Open `http://localhost:8000` (configured for Vercel multi-service deployment via root `vercel.json`: `/api/*` → FastAPI `app`, `/*` → Vite `web`).
 
-### Option B — Streamlit App
+### Option B — Streamlit App & Local Pipeline Tools
 ```bash
+pip install -r requirements-dev.txt
 python -B -m streamlit run app.py
 ```
 Features:
