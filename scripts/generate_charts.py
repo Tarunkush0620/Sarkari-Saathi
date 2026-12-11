@@ -14,11 +14,11 @@ def main() -> None:
     fig_dir = reports_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
-    eval_summary = json.loads((reports_dir / "evaluation_summary.json").read_text(encoding="utf-8"))
-    adaption_a = json.loads((reports_dir / "adaption_run_report.json").read_text(encoding="utf-8"))
-    track_b = json.loads((reports_dir / "track_b_evaluation.json").read_text(encoding="utf-8"))
+    eval_summary = json.loads((reports_dir / "eval" / "evaluation_summary.json").read_text(encoding="utf-8"))
+    adaption_a = json.loads((reports_dir / "adaption" / "adaption_run_report.json").read_text(encoding="utf-8"))
+    track_b = json.loads((reports_dir / "eval" / "track_b_evaluation.json").read_text(encoding="utf-8"))
     adaption_b = track_b["adaption_platform_report"]
-    downstream_rep = json.loads((reports_dir / "downstream_eval.json").read_text(encoding="utf-8"))
+    downstream_rep = json.loads((reports_dir / "eval" / "downstream_eval.json").read_text(encoding="utf-8"))
 
     before = eval_summary["before"]
     after = eval_summary["after"]

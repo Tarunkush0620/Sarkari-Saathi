@@ -69,11 +69,11 @@ SAMPLE_QUERIES = [
 @st.cache_data
 def load_records() -> tuple[list[dict], bool, dict | None]:
     """Load source metadata, bilingual seed, optional Adaption export, and eval summary."""
-    meta_path = DATA_DIR / "source_schemes_metadata.json"
-    bilingual_path = DATA_DIR / "seed_civic_schemes_hi_bilingual.csv"
-    v2_path = DATA_DIR / "adapted_civic_schemes_hi_v2.csv"
-    adapted_path = v2_path if v2_path.exists() else (DATA_DIR / "adapted_civic_schemes_hi.csv")
-    eval_path = REPORTS_DIR / "evaluation_summary.json"
+    meta_path = DATA_DIR / "seed" / "source_schemes_metadata.json"
+    bilingual_path = DATA_DIR / "seed" / "seed_civic_schemes_hi_bilingual.csv"
+    v2_path = DATA_DIR / "adapted" / "adapted_civic_schemes_hi_v2.csv"
+    adapted_path = v2_path if v2_path.exists() else (DATA_DIR / "adapted" / "adapted_civic_schemes_hi.csv")
+    eval_path = REPORTS_DIR / "eval" / "evaluation_summary.json"
 
     metadata = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else []
     by_slug = {m["slug"]: m for m in metadata}
@@ -106,7 +106,7 @@ def load_records() -> tuple[list[dict], bool, dict | None]:
                     if orig_p_col and (row.get(orig_p_col) or "").strip():
                         adapted_by_orig[(row.get(orig_p_col) or "").strip()] = pair
 
-    track_b_path = DATA_DIR / "track_b_hi_mapped.json"
+    track_b_path = DATA_DIR / "adapted" / "track_b_hi_mapped.json"
     track_b_by_slug = (
         json.loads(track_b_path.read_text(encoding="utf-8"))
         if track_b_path.exists()
@@ -336,7 +336,7 @@ def main() -> None:
     )
 
     if has_adapted:
-        label = "post-audit v2 + Track B `hi-Deva-IN` (150/150 Hindi coverage)" if (DATA_DIR / "track_b_hi_mapped.json").exists() else "`data/adapted_civic_schemes_hi.csv`"
+        label = "post-audit v2 + Track B `hi-Deva-IN` (150/150 Hindi coverage)" if (DATA_DIR / "adapted" / "track_b_hi_mapped.json").exists() else "`data/adapted/adapted_civic_schemes_hi.csv`"
         st.success(
             f"✅ Adaption-enhanced dataset loaded ({label}). "
             "Responses below use your Adaption Adaptive Data output."
@@ -500,7 +500,7 @@ def main() -> None:
                 ac2.metric("Score After", adaption_rep.get("score_after", "N/A"))
                 ac3.metric("Improvement", f"+{adaption_rep.get('improvement_percent', 'N/A')}%")
 
-            tb_path = REPORTS_DIR / "track_b_evaluation.json"
+            tb_path = REPORTS_DIR / "eval" / "track_b_evaluation.json"
             if tb_path.exists():
                 tb = json.loads(tb_path.read_text(encoding="utf-8"))
                 tba = tb.get("adaption_platform_report", {})
@@ -563,7 +563,7 @@ def main() -> None:
             if fig2.exists():
                 st.image(str(fig2), use_container_width=True)
 
-            ds_path = REPORTS_DIR / "downstream_eval.json"
+            ds_path = REPORTS_DIR / "eval" / "downstream_eval.json"
             if ds_path.exists():
                 ds = json.loads(ds_path.read_text(encoding="utf-8"))
                 st.markdown("#### Downstream Assistant Benchmark (15 Held-Out Citizen Queries)")

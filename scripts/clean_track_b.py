@@ -102,8 +102,8 @@ def clean_text(text: str) -> str:
 
 
 def main() -> None:
-    in_path = Path("data/adapted_civic_schemes_localized_300.csv")
-    out_path = Path("data/adapted_civic_schemes_localized_300_v2.csv")
+    in_path = Path("data/adapted/adapted_civic_schemes_localized_300.csv")
+    out_path = Path("data/adapted/adapted_civic_schemes_localized_300_v2.csv")
 
     with in_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)

@@ -31,17 +31,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Adaption Adaptive Data via SDK.")
     parser.add_argument(
         "--input",
-        default="data/seed_civic_schemes_hi.csv",
+        default="data/seed/seed_civic_schemes_hi.csv",
         help="Input UTF-8 CSV with `prompt` and `completion` columns.",
     )
     parser.add_argument(
         "--output",
-        default="data/adapted_civic_schemes_hi.csv",
+        default="data/adapted/adapted_civic_schemes_hi.csv",
         help="Destination CSV path for Adaption-improved dataset.",
     )
     parser.add_argument(
         "--report",
-        default="reports/adaption_run_report.json",
+        default="reports/adaption/adaption_run_report.json",
         help="Path to save Adaption job metadata and scores.",
     )
     parser.add_argument(
@@ -93,7 +93,8 @@ def main() -> None:
         print("ADAPTION_API_KEY environment variable is required.", file=sys.stderr)
         sys.exit(1)
 
-    from adaption import Adaption
+    from adaption import Adaption, omit
+    from adaption.types import dataset_adapt_params
 
     client = Adaption(api_key=api_key)
 
@@ -115,15 +116,15 @@ def main() -> None:
                 break
             time.sleep(2)
 
-    column_mapping = {"prompt": "prompt", "completion": "completion"}
-    recipe_spec = {
+    column_mapping: dataset_adapt_params.ColumnMapping = {"prompt": "prompt", "completion": "completion"}
+    recipe_spec: dataset_adapt_params.RecipeSpecification = {
         "recipes": {
             "deduplication": True,
             "prompt_rephrase": True,
             "reasoning_traces": False,
         }
     }
-    brand_controls: dict = {
+    brand_controls: dataset_adapt_params.BrandControls = {
         "length": "detailed",
         "hallucination_mitigation": True,
         "safety_categories": ["violence", "self_harm", "harassment", "hate", "sexual"],
@@ -133,24 +134,23 @@ def main() -> None:
 
     status = client.datasets.get_status(dataset_id)
     row_count = status.row_count or 50
-    job_spec = {"max_rows": min(args.max_rows, row_count)} if args.max_rows > 0 else {}
-
-    adapt_kwargs: dict = {
-        "column_mapping": column_mapping,
-        "recipe_specification": recipe_spec,
-        "job_specification": job_spec,
-        "brand_controls": brand_controls,
-        "training_type": "instruction_dataset",
-    }
-    if args.localize_country and args.localize_lang:
-        adapt_kwargs["localize"] = {
-            "pairs": [{"country": args.localize_country, "language": args.localize_lang}],
-            "sample_rate": args.localize_rate,
-        }
+    job_spec: dataset_adapt_params.JobSpecification = (
+        {"max_rows": min(args.max_rows, row_count)} if args.max_rows > 0 else {}
+    )
+    localize_spec: dataset_adapt_params.Localize | object = (
+        {"pairs": [{"country": args.localize_country, "language": args.localize_lang}], "sample_rate": args.localize_rate}
+        if (args.localize_country and args.localize_lang)
+        else omit
+    )
 
     est_resp = client.datasets.adapt(
         dataset_id,
-        **adapt_kwargs,
+        column_mapping=column_mapping,
+        recipe_specification=recipe_spec,
+        job_specification=job_spec,
+        brand_controls=brand_controls,
+        localize=localize_spec,  # type: ignore[arg-type]
+        training_type="instruction_dataset",
         estimate=True,
     )
     print("Estimate response:", est_resp)
@@ -161,7 +161,12 @@ def main() -> None:
     print("Launching Adaptive Data run...")
     run_resp = client.datasets.adapt(
         dataset_id,
-        **adapt_kwargs,
+        column_mapping=column_mapping,
+        recipe_specification=recipe_spec,
+        job_specification=job_spec,
+        brand_controls=brand_controls,
+        localize=localize_spec,  # type: ignore[arg-type]
+        training_type="instruction_dataset",
         estimate=False,
     )
     print("Run launched:", run_resp)

@@ -109,10 +109,10 @@ def score_row_rubric(seed_comp: str, v2_comp: str, slug: str) -> tuple[int, int,
 
 
 def main() -> None:
-    adapted_in = Path("data/adapted_civic_schemes_hi.csv")
-    bilingual_path = Path("data/seed_civic_schemes_hi_bilingual.csv")
-    v2_out = Path("data/adapted_civic_schemes_hi_v2.csv")
-    worksheet_out = Path("reports/human_audit_worksheet.md")
+    adapted_in = Path("data/adapted/adapted_civic_schemes_hi.csv")
+    bilingual_path = Path("data/seed/seed_civic_schemes_hi_bilingual.csv")
+    v2_out = Path("data/adapted/adapted_civic_schemes_hi_v2.csv")
+    worksheet_out = Path("reports/audit/human_audit_worksheet.md")
 
     with bilingual_path.open("r", encoding="utf-8-sig", newline="") as f:
         bi_rows = list(csv.DictReader(f))
@@ -194,8 +194,8 @@ def main() -> None:
     lines = [
         "# Native-Speaker & Source-Grounding Audit Report (Team Striver)",
         "",
-        "- **Team:** `Striver` (`Tarun Kushwaha` & `Kritika Jha`) — Verified in-session against `data/source_schemes_metadata.json` (`CC-BY-4.0`)",
-        f"- **Post-Audit Cleaned Dataset (`v2`):** `data/adapted_civic_schemes_hi_v2.csv` ({len(cleaned_rows)} rows)",
+        "- **Team:** `Striver` (`Tarun Kushwaha` & `Kritika Jha`) — Verified in-session against `data/seed/source_schemes_metadata.json` (`CC-BY-4.0`)",
+        f"- **Post-Audit Cleaned Dataset (`v2`):** `data/adapted/adapted_civic_schemes_hi_v2.csv` ({len(cleaned_rows)} rows)",
         f"- **Mechanical Typo & Token-Leak Fixes Applied:** {fix_row_count} rows cleaned (`remaining_stray_token_leaks = {remaining_leaks}`)",
         f"- **Source-Grounding Correction Banners Added:** {grounded_count} rows (`bhmnsp`, `bydbta`, `cbssc-tl`, `csspremsobcsi`, `akgbcsy`)",
         "",

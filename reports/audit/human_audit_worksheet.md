@@ -1,7 +1,7 @@
 # Native-Speaker & Source-Grounding Audit Report (Team Striver)
 
-- **Team:** `Striver` (`Tarun Kushwaha` & `Kritika Jha`) — Verified in-session against `data/source_schemes_metadata.json` (`CC-BY-4.0`)
-- **Post-Audit Cleaned Dataset (`v2`):** `data/adapted_civic_schemes_hi_v2.csv` (50 rows)
+- **Team:** `Striver` (`Tarun Kushwaha` & `Kritika Jha`) — Verified in-session against `data/seed/source_schemes_metadata.json` (`CC-BY-4.0`)
+- **Post-Audit Cleaned Dataset (`v2`):** `data/adapted/adapted_civic_schemes_hi_v2.csv` (50 rows)
 - **Mechanical Typo & Token-Leak Fixes Applied:** 17 rows cleaned (`remaining_stray_token_leaks = 0`)
 - **Source-Grounding Correction Banners Added:** 5 rows (`bhmnsp`, `bydbta`, `cbssc-tl`, `csspremsobcsi`, `akgbcsy`)
 

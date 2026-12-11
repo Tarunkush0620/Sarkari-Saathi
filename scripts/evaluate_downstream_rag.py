@@ -182,7 +182,7 @@ def main() -> None:
         "per_query": per_query_results,
     }
 
-    out_dir = Path("reports")
+    out_dir = Path("reports/eval")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "downstream_eval.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"

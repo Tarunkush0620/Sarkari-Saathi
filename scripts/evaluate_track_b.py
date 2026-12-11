@@ -11,10 +11,10 @@ from scripts.evaluate_datasets import compute_metrics, load_csv_pairs
 
 
 def main() -> None:
-    seed_en = Path("data/seed_civic_schemes_en.csv")
-    v2_b = Path("data/adapted_civic_schemes_localized_300_v2.csv")
-    track_b = v2_b if v2_b.exists() else Path("data/adapted_civic_schemes_localized_300.csv")
-    report_b = Path("reports/adaption_run_report_track_b.json")
+    seed_en = Path("data/seed/seed_civic_schemes_en.csv")
+    v2_b = Path("data/adapted/adapted_civic_schemes_localized_300_v2.csv")
+    track_b = v2_b if v2_b.exists() else Path("data/adapted/adapted_civic_schemes_localized_300.csv")
+    report_b = Path("reports/adaption/adaption_run_report_track_b.json")
 
     seed_rows = load_csv_pairs(seed_en)
     before_metrics = compute_metrics("track_b_before_en_150", seed_rows)
@@ -44,7 +44,7 @@ def main() -> None:
         "after_en_150": asdict(after_en),
         "adaption_platform_report": adapt_rep,
     }
-    Path("reports/track_b_evaluation.json").write_text(
+    Path("reports/eval/track_b_evaluation.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
@@ -63,7 +63,7 @@ def main() -> None:
         f"| Devanagari Script Purity (%) | {before_metrics.devanagari_char_ratio}% | {after_all.devanagari_char_ratio}% | {after_hi.devanagari_char_ratio}% |",
         f"| Citizen Completeness (%) | {before_metrics.overall_completeness_pct}% | {after_all.overall_completeness_pct}% | {after_hi.overall_completeness_pct}% |",
     ]
-    Path("reports/track_b_evaluation.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    Path("reports/eval/track_b_evaluation.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(
         f"Track B summary: 300 rows (150 EN + 150 hi-Deva-IN), "
         f"HI Devanagari={after_hi.devanagari_char_ratio}%, "

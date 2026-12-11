@@ -8,16 +8,16 @@ Deadline: **December 15, 2026, 11:59 PM IST** (One team · One entry · One plat
 - [ ] Submitted the Account Verification Google Form with one combined PDF of member screenshots (max 10 MB, emails visible, passwords/API keys hidden).
 
 ## Step 2: Run Adaption on Your Seed Dataset
-- [x] Uploaded `data/seed_civic_schemes_hi.csv` to Adaption (`dataset_id = 72176299-c787-4dce-82c8-cf5ce88c2bef`).
-- [x] Ran Adaptive Data (`deduplication`, `prompt_rephrase`, `hallucination_mitigation`, 5 safety categories, custom Hindi citizen blueprint) -> **Score `6.0` (C) -> `7.9` (B) (+31.7%)**.
-- [x] Exported improved dataset to `data/adapted_civic_schemes_hi.csv` and saved `reports/adaption_run_report.json`.
+- [x] Uploaded `data/seed/seed_civic_schemes_hi.csv` to Adaption (`dataset_id = 72176299-c787-4dce-82c8-cf5ce88c2bef`) and `data/seed/seed_civic_schemes_en.csv` (`dataset_id = 27ad8900-da74-4569-a592-99155336c4bf`).
+- [x] Ran Adaptive Data on Track A (`6.0 → 7.9`, `+31.7%`) and Track B (`4.0 → 8.5`, `+112.5%`).
+- [x] Exported and cleaned v2 datasets into `data/adapted/` and saved run metadata in `reports/adaption/`.
 
 ## Step 3: Re-run Evaluation & Refresh README
-- [x] Ran `python scripts/evaluate_datasets.py` -> generated `reports/evaluation_report.md` and `reports/sample_comparison_10.md` (`41.6% -> 99.6%` citizen completeness).
-- [x] Ran `python tests/test_pipeline.py` -> all 4 tests passed.
-- [x] Updated `README.md` Sections 3, 4, and 6 with exact Dataset ID, Before/After metrics, and human audit findings.
-- [x] Fill in your **Team Name and Team Member Names** in `README.md` Section 7 (`Striver`: Tarun Kushwaha & Kritika Jha).
-- [ ] *(Optional)* Add Adaption dashboard screenshots to `reports/screenshots/`.
+- [x] Generated evaluation reports in `reports/eval/` (`41.6% → 99.6%` completeness, `92.1%` numeric retention, `100.0%` Recall@1).
+- [x] Completed audit report in `reports/audit/human_audit_worksheet.md` (`0` stray leaks, `4.9/5` accuracy).
+- [x] Ran `python -B tests/test_pipeline.py` -> all 5 tests passed.
+- [x] Updated `README.md` with Team `Striver` (`Tarun Kushwaha` & `Kritika Jha`).
+- [ ] Add Adaption dashboard screenshots to `reports/screenshots/`.
 
 ## Step 4: Publish Public Link & Submit Demo
 1. Verify the demo locally: `streamlit run app.py`

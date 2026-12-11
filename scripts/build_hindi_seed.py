@@ -372,7 +372,7 @@ CURATED_50: list[tuple[str, str, str, str, str]] = [
 
 
 def main() -> None:
-    meta_path = Path("data/source_schemes_metadata.json")
+    meta_path = Path("data/seed/source_schemes_metadata.json")
     if not meta_path.exists():
         raise FileNotFoundError("Run scripts/fetch_seed_data.py first.")
     metadata = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -382,8 +382,8 @@ def main() -> None:
     if missing:
         raise ValueError(f"Slugs missing from metadata: {missing}")
 
-    hi_csv = Path("data/seed_civic_schemes_hi.csv")
-    bilingual_csv = Path("data/seed_civic_schemes_hi_bilingual.csv")
+    hi_csv = Path("data/seed/seed_civic_schemes_hi.csv")
+    bilingual_csv = Path("data/seed/seed_civic_schemes_hi_bilingual.csv")
 
     with hi_csv.open("w", encoding="utf-8", newline="") as f_hi, bilingual_csv.open(
         "w", encoding="utf-8", newline=""

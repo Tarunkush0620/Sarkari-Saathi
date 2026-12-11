@@ -394,11 +394,12 @@ def build_sample_table(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate Before/After Hindi civic datasets.")
-    parser.add_argument("--before", default="data/seed_civic_schemes_hi.csv")
-    parser.add_argument("--after", default="data/adapted_civic_schemes_hi_v2.csv")
-    parser.add_argument("--bilingual", default="data/seed_civic_schemes_hi_bilingual.csv")
-    parser.add_argument("--adaption-report", default="reports/adaption_run_report.json")
-    parser.add_argument("--out-dir", default="reports")
+    parser.add_argument("--before", default="data/seed/seed_civic_schemes_hi.csv")
+    parser.add_argument("--after", default="data/adapted/adapted_civic_schemes_hi_v2.csv")
+    parser.add_argument("--bilingual", default="data/seed/seed_civic_schemes_hi_bilingual.csv")
+    parser.add_argument("--adaption-report", default="reports/adaption/adaption_run_report.json")
+    parser.add_argument("--out-dir", default="reports/eval")
+    parser.add_argument("--audit-dir", default="reports/audit")
     args = parser.parse_args()
 
     before_path = Path(args.before)
@@ -406,6 +407,8 @@ def main() -> None:
     bilingual_path = Path(args.bilingual)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    audit_dir = Path(args.audit_dir)
+    audit_dir.mkdir(parents=True, exist_ok=True)
 
     before_rows = load_csv_pairs(before_path)
     bilingual_meta: list[dict] = []
@@ -438,7 +441,7 @@ def main() -> None:
         build_markdown_report(before_metrics, after_metrics, adaption_report),
         encoding="utf-8",
     )
-    (out_dir / "sample_comparison_10.md").write_text(
+    (audit_dir / "sample_comparison_10.md").write_text(
         build_sample_table(before_rows, after_rows, bilingual_meta),
         encoding="utf-8",
     )

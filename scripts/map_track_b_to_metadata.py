@@ -88,9 +88,9 @@ def expand_hi_to_en(txt: str) -> str:
 
 
 def main() -> None:
-    meta = json.loads(Path("data/source_schemes_metadata.json").read_text(encoding="utf-8"))
-    v2_path = Path("data/adapted_civic_schemes_localized_300_v2.csv")
-    src_path = v2_path if v2_path.exists() else Path("data/adapted_civic_schemes_localized_300.csv")
+    meta = json.loads(Path("data/seed/source_schemes_metadata.json").read_text(encoding="utf-8"))
+    v2_path = Path("data/adapted/adapted_civic_schemes_localized_300_v2.csv")
+    src_path = v2_path if v2_path.exists() else Path("data/adapted/adapted_civic_schemes_localized_300.csv")
     with src_path.open("r", encoding="utf-8-sig", newline="") as f:
         hi_rows = [r for r in csv.DictReader(f) if r.get("target_language_code") == "hi-Deva-IN"]
 
@@ -137,7 +137,7 @@ def main() -> None:
             "hi_completion": r["enhanced_completion"].strip(),
         }
 
-    out_path = Path("data/track_b_hi_mapped.json")
+    out_path = Path("data/adapted/track_b_hi_mapped.json")
     out_path.write_text(json.dumps(mapped, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Mapped {len(mapped)} / {len(meta)} Track B hi-Deva-IN rows to {out_path}")
 

@@ -134,7 +134,7 @@ def main() -> None:
     parser.add_argument("--scan-rows", type=int, default=1200, help="Rows to scan from HF.")
     args = parser.parse_args()
 
-    out_dir = Path("data")
+    out_dir = Path("data/seed")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     candidates_by_bucket: dict[str, list[tuple[int, dict]]] = {}

@@ -15,7 +15,7 @@ from scripts.evaluate_datasets import compute_metrics, load_csv_pairs  # noqa: E
 
 
 def test_seed_hindi_csv_integrity() -> None:
-    seed_csv = ROOT / "data" / "seed_civic_schemes_hi.csv"
+    seed_csv = ROOT / "data" / "seed" / "seed_civic_schemes_hi.csv"
     assert seed_csv.exists()
     with seed_csv.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -26,11 +26,11 @@ def test_seed_hindi_csv_integrity() -> None:
 
 
 def test_bilingual_provenance_matches_metadata() -> None:
-    meta = json.loads((ROOT / "data" / "source_schemes_metadata.json").read_text(encoding="utf-8"))
+    meta = json.loads((ROOT / "data" / "seed" / "source_schemes_metadata.json").read_text(encoding="utf-8"))
     slugs = {m["slug"] for m in meta}
     assert len(meta) == 150
 
-    with (ROOT / "data" / "seed_civic_schemes_hi_bilingual.csv").open("r", encoding="utf-8", newline="") as f:
+    with (ROOT / "data" / "seed" / "seed_civic_schemes_hi_bilingual.csv").open("r", encoding="utf-8", newline="") as f:
         bilingual = list(csv.DictReader(f))
     assert len(bilingual) == 50
     for row in bilingual:
@@ -39,8 +39,8 @@ def test_bilingual_provenance_matches_metadata() -> None:
 
 
 def test_evaluation_metrics_run_cleanly() -> None:
-    rows = load_csv_pairs(ROOT / "data" / "seed_civic_schemes_hi.csv")
-    with (ROOT / "data" / "seed_civic_schemes_hi_bilingual.csv").open("r", encoding="utf-8", newline="") as f:
+    rows = load_csv_pairs(ROOT / "data" / "seed" / "seed_civic_schemes_hi.csv")
+    with (ROOT / "data" / "seed" / "seed_civic_schemes_hi_bilingual.csv").open("r", encoding="utf-8", newline="") as f:
         bilingual = list(csv.DictReader(f))
     metrics = compute_metrics("test_seed", rows, bilingual)
     assert metrics.row_count == 50
@@ -61,10 +61,10 @@ def test_assistant_retrieval_hindi_and_english() -> None:
     abua = next(r for r in records if r["slug"] == "aay")
     assert "अबुआ" in abua["hi_completion_after"]
 
-    assert (ROOT / "data" / "adapted_civic_schemes_hi_v2.csv").exists()
-    assert (ROOT / "data" / "adapted_civic_schemes_localized_300_v2.csv").exists()
-    assert (ROOT / "reports" / "downstream_eval.json").exists()
-    assert (ROOT / "reports" / "track_b_evaluation.json").exists()
+    assert (ROOT / "data" / "adapted" / "adapted_civic_schemes_hi_v2.csv").exists()
+    assert (ROOT / "data" / "adapted" / "adapted_civic_schemes_localized_300_v2.csv").exists()
+    assert (ROOT / "reports" / "eval" / "downstream_eval.json").exists()
+    assert (ROOT / "reports" / "eval" / "track_b_evaluation.json").exists()
     assert (ROOT / "reports" / "figures" / "adaption_and_completeness_comparison.png").exists()
     assert (ROOT / "reports" / "figures" / "section_coverage_breakdown.png").exists()
 
@@ -74,7 +74,7 @@ def test_assistant_retrieval_hindi_and_english() -> None:
         if r["hi_completion_after"]:
             assert not unusual.findall(r["hi_completion_after"]), f"Stray chars in {r['slug']}"
 
-    ds = json.loads((ROOT / "reports" / "downstream_eval.json").read_text(encoding="utf-8"))
+    ds = json.loads((ROOT / "reports" / "eval" / "downstream_eval.json").read_text(encoding="utf-8"))
     assert ds["retrieval_recall_at_1_pct"] == 100.0
 
     en_matches = rank_records(records, "Atal Pension Yojana", "All", "All", top_k=3)
