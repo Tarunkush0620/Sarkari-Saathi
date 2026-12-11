@@ -146,6 +146,23 @@ To verify task-level impact beyond static dataset scores, we tested 15 unseen co
 
 Full breakdown: [reports/eval/downstream_eval.md](reports/eval/downstream_eval.md) | Post-audit worksheet: [reports/audit/human_audit_worksheet.md](reports/audit/human_audit_worksheet.md) | Track B report: [reports/eval/track_b_evaluation.md](reports/eval/track_b_evaluation.md).
 
+### Adaption Platform Evidence (Dashboard & Measure Screenshots)
+All screenshots below were captured directly from the Adaption Labs dashboard and Measure views (no API keys or billing credentials exposed). See [reports/screenshots/README.md](reports/screenshots/README.md) for captions and dataset/run IDs.
+
+![Adaption Dashboard Overview](reports/screenshots/01_adaption_dashboard.png)
+
+| Track B — Overview (`india_govt_scheme_qa`, +112.5%) | Track B — Grade D → B & Percentile 7.6 → 19.2 |
+|---|---|
+| ![Track B Overview](reports/screenshots/02_track_b_overview.png) | ![Track B Grade and Percentile](reports/screenshots/03_track_b_grade_percentile.png) |
+
+| Track A — Overview (`india_welfare_qa_hindi`, +31.7%) | Track A — Grade C → B & Percentile 7.2 → 17.8 |
+|---|---|
+| ![Track A Overview](reports/screenshots/04_track_a_overview.png) | ![Track A Grade and Percentile](reports/screenshots/05_track_a_grade_percentile.png) |
+
+| Track A — Practical Information Charts | Track A — Topic & Beneficiary Breakdown |
+|---|---|
+| ![Track A Practical Info Charts](reports/screenshots/06_track_a_practical_info_charts.jpg) | ![Track A Topic and Beneficiary Charts](reports/screenshots/07_track_a_topic_beneficiary_charts.jpg) |
+
 ---
 
 ## 5. Interactive Assistant Demo (TypeScript + FastAPI & Streamlit)
