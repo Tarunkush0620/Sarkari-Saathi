@@ -89,7 +89,9 @@ def expand_hi_to_en(txt: str) -> str:
 
 def main() -> None:
     meta = json.loads(Path("data/source_schemes_metadata.json").read_text(encoding="utf-8"))
-    with Path("data/adapted_civic_schemes_localized_300.csv").open("r", encoding="utf-8-sig", newline="") as f:
+    v2_path = Path("data/adapted_civic_schemes_localized_300_v2.csv")
+    src_path = v2_path if v2_path.exists() else Path("data/adapted_civic_schemes_localized_300.csv")
+    with src_path.open("r", encoding="utf-8-sig", newline="") as f:
         hi_rows = [r for r in csv.DictReader(f) if r.get("target_language_code") == "hi-Deva-IN"]
 
     hi_texts = [expand_hi_to_en(r["prompt"] + " " + r["completion"]) for r in hi_rows]

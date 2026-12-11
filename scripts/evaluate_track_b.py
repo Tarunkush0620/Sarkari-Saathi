@@ -12,7 +12,8 @@ from scripts.evaluate_datasets import compute_metrics, load_csv_pairs
 
 def main() -> None:
     seed_en = Path("data/seed_civic_schemes_en.csv")
-    track_b = Path("data/adapted_civic_schemes_localized_300.csv")
+    v2_b = Path("data/adapted_civic_schemes_localized_300_v2.csv")
+    track_b = v2_b if v2_b.exists() else Path("data/adapted_civic_schemes_localized_300.csv")
     report_b = Path("reports/adaption_run_report_track_b.json")
 
     seed_rows = load_csv_pairs(seed_en)

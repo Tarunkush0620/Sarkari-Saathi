@@ -7,6 +7,16 @@
 - **90-Second Demo Video:** `<ADD_YOUTUBE_OR_LOOM_URL>`
 - **Adaption Dataset IDs:** Track A `72176299-c787-4dce-82c8-cf5ce88c2bef` (`+31.7%`) · Track B `27ad8900-da74-4569-a592-99155336c4bf` (`+112.5%`, `150 → 300` bilingual `IN/hi`)
 
+### 30-Second Judge Summary
+| Dimension | Before (Seed) | After (Adaption + Audit v2) | Evidence |
+|---|---:|---:|---|
+| **Adaption Track A (50 Hindi)** | `6.0` (Grade `C`) | **`7.9`** (Grade `B`, **`+31.7%`**) | [adaption_run_report.json](reports/adaption_run_report.json) |
+| **Adaption Track B (150 → 300 IN/hi)** | `4.0` (Grade `D`) | **`8.5`** (Grade `B`, **`+112.5%`**) | [adaption_run_report_track_b.json](reports/adaption_run_report_track_b.json) |
+| **Citizen Completeness (Track A / Track B HI)** | `41.6%` / `22.8%` | **`99.6%`** / **`99.1%`** | [evaluation_report.md](reports/evaluation_report.md) · [track_b_evaluation.md](reports/track_b_evaluation.md) |
+| **Structured Formatting & Numeric Retention** | `0.0%` / `100.0%` | **`100.0%`** / **`92.1%`** | [human_audit_worksheet.md](reports/human_audit_worksheet.md) |
+| **15-Query Held-Out Assistant Eval** | `46.7%` completeness | **`100.0%` Recall@1**, **`98.7%`** completeness | [downstream_eval.md](reports/downstream_eval.md) |
+| **10-Sample Human & Grounding Audit** | — | **`4.9/5` Accuracy · `5.0/5` Hindi · `0` leaks** | [sample_comparison_10.md](reports/sample_comparison_10.md) |
+
 ---
 
 ## 1. Use Case & Intended Users
@@ -32,14 +42,15 @@ Official welfare portals such as `myscheme.gov.in` and open government datasets 
 ### Curated Datasets in This Repository
 | File | Description | Rows |
 |---|---|---:|
-| `data/source_schemes_metadata.json` | Verified CC-BY-4.0 source records with full provenance & official URLs | 150 |
-| `data/seed_civic_schemes_en.csv` | Baseline English `prompt,completion` dataset across Central & State schemes | 150 |
-| `data/seed_civic_schemes_hi.csv` | Curated Hindi baseline `prompt,completion` CSV (ready for Adaption upload) | 50 |
-| `data/seed_civic_schemes_hi_bilingual.csv` | Hindi + English paired reference table with `slug`, `state`, `category`, and `official_url` | 50 |
-| `data/adapted_civic_schemes_hi.csv` | Track A: Adaption Adaptive Data CSV (`enhanced_prompt`, `enhanced_completion`, `persona_injection`) | 50 |
-| `data/adapted_civic_schemes_hi_v2.csv` | Track A post-audit cleaned v2 dataset (zero stray token leaks, 5 source-grounded corrections) | 50 |
-| `data/adapted_civic_schemes_localized_300.csv` | Track B: 150 schemes localized to India Hindi (`150 original` + `150 hi-Deva-IN`) | 300 |
-| `data/track_b_hi_mapped.json` | 150/150 Hungarian-matched Track B `hi-Deva-IN` responses powering full demo coverage | 150 |
+| [data/source_schemes_metadata.json](data/source_schemes_metadata.json) | Verified CC-BY-4.0 source records with full provenance & official URLs | 150 |
+| [data/seed_civic_schemes_en.csv](data/seed_civic_schemes_en.csv) | Baseline English `prompt,completion` dataset across Central & State schemes | 150 |
+| [data/seed_civic_schemes_hi.csv](data/seed_civic_schemes_hi.csv) | Curated Hindi baseline `prompt,completion` CSV (ready for Adaption upload) | 50 |
+| [data/seed_civic_schemes_hi_bilingual.csv](data/seed_civic_schemes_hi_bilingual.csv) | Hindi + English paired reference table with `slug`, `state`, `category`, and `official_url` | 50 |
+| [data/adapted_civic_schemes_hi.csv](data/adapted_civic_schemes_hi.csv) | Track A: Raw Adaption Adaptive Data CSV (`enhanced_prompt`, `enhanced_completion`) | 50 |
+| [data/adapted_civic_schemes_hi_v2.csv](data/adapted_civic_schemes_hi_v2.csv) | Track A post-audit cleaned v2 dataset (0 stray token leaks, 5 source-grounded corrections) | 50 |
+| [data/adapted_civic_schemes_localized_300.csv](data/adapted_civic_schemes_localized_300.csv) | Track B: Raw Adaption localized export (`150 original` + `150 hi-Deva-IN`) | 300 |
+| [data/adapted_civic_schemes_localized_300_v2.csv](data/adapted_civic_schemes_localized_300_v2.csv) | Track B post-audit cleaned v2 export (0 stray token leaks across all 150 `hi-Deva-IN` rows) | 300 |
+| [data/track_b_hi_mapped.json](data/track_b_hi_mapped.json) | 150/150 Hungarian-matched Track B `hi-Deva-IN` responses powering full demo coverage | 150 |
 
 ---
 
@@ -71,20 +82,20 @@ Because the Adaption platform score is supporting evidence only, we built an ind
 4. **Numeric Fact Retention:** Checks whether exact rupee amounts, percentages, and age limits from the seed dataset are preserved.
 5. **Prompt Uniqueness:** `RapidFuzz` token-sort duplicate detection (`>= 88%` threshold).
 
-### Measured Before vs. After Results
-| Metric | Before (Seed) | After (Adaption) | Change |
+### Measured Before vs. After Results (Track A Post-Audit `v2`)
+| Metric | Before (Seed) | After (Adaption v2) | Change |
 |---|---:|---:|---:|
 | Rows | 50 | 50 | +0 |
-| Avg. Prompt Length (words) | 13.6 | 64.1 | +50.5 |
-| Avg. Completion Length (words) | 35.8 | 910.2 | +874.4 |
-| Devanagari Script Purity (%) | 97.68% | 92.3% | -5.4% |
+| Avg. Prompt Length (words) | 13.6 | 64.2 | +50.6 |
+| Avg. Completion Length (words) | 35.8 | 914.8 | +879.0 |
+| Devanagari Script Purity (%) | 97.68% | 92.26% | -5.4% |
 | Structured Formatting Rate (%) | 0.0% | 100.0% | +100.0% |
 | HTML / Scrape Artifact Rate (%) | 0.0% | 0.0% | 0.0% |
 | Near-Duplicate Prompt Pairs | 0 | 0 | +0 |
 | Overall Citizen Completeness (%) | 41.6% | 99.6% | +58.0% |
 | Numeric Fact Retention (%) | 100.0% | 92.1% | -7.9% |
 
-*(Track B — 150 → 300 bilingual rows, `reports/track_b_evaluation.md`: `hi-Deva-IN` subset achieved **99.1% Citizen Completeness**, **100.0% Structured Formatting**, and **94.27% Devanagari Script Purity**, up from 22.8% completeness on the raw English seed.)*
+*(Track B — 150 → 300 bilingual rows, [reports/track_b_evaluation.md](reports/track_b_evaluation.md): `hi-Deva-IN` subset achieved **99.1% Citizen Completeness**, **100.0% Structured Formatting**, and **94.28% Devanagari Script Purity**, up from 22.8% completeness on the raw English seed.)*
 
 ### Citizen-Actionable Section Coverage
 | Section | Before (%) | After (%) | Change |
@@ -95,7 +106,7 @@ Because the Adaption platform score is supporting evidence only, we built an ind
 | Process | 46.0% | 100.0% | +54.0% |
 | Official Ref | 12.0% | 100.0% | +88.0% |
 
-See full generated reports in `reports/evaluation_report.md` and `reports/sample_comparison_10.md` (with English summaries for every sample row).
+See full generated reports in [reports/evaluation_report.md](reports/evaluation_report.md) and [reports/sample_comparison_10.md](reports/sample_comparison_10.md) (with English summaries for every sample row).
 
 ![Before vs After Comparison](reports/figures/adaption_and_completeness_comparison.png)
 
@@ -109,7 +120,7 @@ To verify task-level impact beyond static dataset scores, we tested 15 unseen co
 - **Structured Step/List Formatting:** `0.0%` → **`100.0%`** (`+100.0%`)
 - **Avg. Response Length:** `36.6` → **`867.1` words**
 
-Full breakdown: `reports/downstream_eval.md` | Post-audit worksheet: `reports/human_audit_worksheet.md` | Track B report: `reports/track_b_evaluation.md`.
+Full breakdown: [reports/downstream_eval.md](reports/downstream_eval.md) | Post-audit worksheet: [reports/human_audit_worksheet.md](reports/human_audit_worksheet.md) | Track B report: [reports/track_b_evaluation.md](reports/track_b_evaluation.md).
 
 ---
 

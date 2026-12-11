@@ -62,11 +62,17 @@ def test_assistant_retrieval_hindi_and_english() -> None:
     assert "अबुआ" in abua["hi_completion_after"]
 
     assert (ROOT / "data" / "adapted_civic_schemes_hi_v2.csv").exists()
-    assert (ROOT / "data" / "adapted_civic_schemes_localized_300.csv").exists()
+    assert (ROOT / "data" / "adapted_civic_schemes_localized_300_v2.csv").exists()
     assert (ROOT / "reports" / "downstream_eval.json").exists()
     assert (ROOT / "reports" / "track_b_evaluation.json").exists()
     assert (ROOT / "reports" / "figures" / "adaption_and_completeness_comparison.png").exists()
     assert (ROOT / "reports" / "figures" / "section_coverage_breakdown.png").exists()
+
+    import re
+    unusual = re.compile(r"[^\u0900-\u097FA-Za-z0-9\s.,:;!?()\[\]{}\-–—'\"/₹%&+*#•।\n\r`~|<>=@_×]")
+    for r in records:
+        if r["hi_completion_after"]:
+            assert not unusual.findall(r["hi_completion_after"]), f"Stray chars in {r['slug']}"
 
     ds = json.loads((ROOT / "reports" / "downstream_eval.json").read_text(encoding="utf-8"))
     assert ds["retrieval_recall_at_1_pct"] == 100.0

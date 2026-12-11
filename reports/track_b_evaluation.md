@@ -7,7 +7,7 @@
 |---|---:|---:|---:|
 | Rows | 150 | 300 | 150 |
 | Avg. Prompt Length (words) | 18.7 | 90.5 | 101.1 |
-| Avg. Completion Length (words) | 94.1 | 1043.6 | 1046.3 |
+| Avg. Completion Length (words) | 94.1 | 1043.6 | 1046.4 |
 | Structured Formatting Rate (%) | 0.0% | 100.0% | 100.0% |
-| Devanagari Script Purity (%) | 0.0% | 42.31% | 94.27% |
+| Devanagari Script Purity (%) | 0.0% | 42.32% | 94.28% |
 | Citizen Completeness (%) | 22.8% | 94.5% | 99.1% |

@@ -395,7 +395,7 @@ def build_sample_table(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate Before/After Hindi civic datasets.")
     parser.add_argument("--before", default="data/seed_civic_schemes_hi.csv")
-    parser.add_argument("--after", default="data/adapted_civic_schemes_hi.csv")
+    parser.add_argument("--after", default="data/adapted_civic_schemes_hi_v2.csv")
     parser.add_argument("--bilingual", default="data/seed_civic_schemes_hi_bilingual.csv")
     parser.add_argument("--adaption-report", default="reports/adaption_run_report.json")
     parser.add_argument("--out-dir", default="reports")
