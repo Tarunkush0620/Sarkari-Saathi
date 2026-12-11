@@ -53,6 +53,7 @@ def test_assistant_retrieval_hindi_and_english() -> None:
     records, has_adapted, _ = load_records()
     assert len(records) == 150
     assert has_adapted is True
+    assert sum(1 for r in records if r["hi_completion_after"]) == 150
 
     hi_matches = rank_records(records, "झारखंड में पक्का घर बनाने की योजना", "All", "All", top_k=3)
     assert hi_matches

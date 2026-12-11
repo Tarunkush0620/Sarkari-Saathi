@@ -24,12 +24,12 @@
   "after": {
     "name": "after_adaption",
     "row_count": 50,
-    "avg_prompt_words": 64.1,
-    "avg_completion_words": 910.2,
-    "min_completion_words": 629,
+    "avg_prompt_words": 64.2,
+    "avg_completion_words": 914.8,
+    "min_completion_words": 655,
     "max_completion_words": 1361,
-    "devanagari_char_ratio": 92.3,
-    "lexical_diversity_ttr": 13.42,
+    "devanagari_char_ratio": 92.26,
+    "lexical_diversity_ttr": 13.43,
     "structured_format_rate": 100.0,
     "html_artifact_rate": 0.0,
     "near_duplicate_prompt_pairs": 0,
@@ -41,7 +41,7 @@
       "official_ref": 100.0
     },
     "overall_completeness_pct": 99.6,
-    "grounding_number_retention_pct": 83.5
+    "grounding_number_retention_pct": 92.1
   },
   "adaption_platform_report": {
     "dataset_id": "72176299-c787-4dce-82c8-cf5ce88c2bef",

@@ -106,6 +106,13 @@ def load_records() -> tuple[list[dict], bool, dict | None]:
                     if orig_p_col and (row.get(orig_p_col) or "").strip():
                         adapted_by_orig[(row.get(orig_p_col) or "").strip()] = pair
 
+    track_b_path = DATA_DIR / "track_b_hi_mapped.json"
+    track_b_by_slug = (
+        json.loads(track_b_path.read_text(encoding="utf-8"))
+        if track_b_path.exists()
+        else {}
+    )
+
     records: list[dict] = []
     seen_slugs: set[str] = set()
     for idx, row in enumerate(bilingual_rows):
@@ -138,23 +145,27 @@ def load_records() -> tuple[list[dict], bool, dict | None]:
                 "eligibility_bpl": meta.get("eligibility_bpl"),
                 "eligibility_disability": meta.get("eligibility_disability"),
                 "in_hindi_curated": True,
+                "hindi_source": "Adaption Track A (v2)" if ac else "Hindi Seed",
             }
         )
 
-    # Also include the remaining curated CC-BY-4.0 schemes for broad search coverage
+    # Include the remaining 100 CC-BY-4.0 schemes, enriched with Track B hi-Deva-IN localization
     for meta in metadata:
         if meta["slug"] in seen_slugs:
             continue
+        tb_item = track_b_by_slug.get(meta["slug"], {})
+        tb_hp = tb_item.get("hi_prompt", "")
+        tb_hc = tb_item.get("hi_completion", "")
         records.append(
             {
                 "slug": meta["slug"],
                 "scheme_name": meta["name"],
                 "state": meta["state"],
                 "category": meta["category"],
-                "hi_prompt_before": "",
+                "hi_prompt_before": tb_hp if not tb_hc else "",
                 "hi_completion_before": "",
-                "hi_prompt_after": "",
-                "hi_completion_after": "",
+                "hi_prompt_after": tb_hp,
+                "hi_completion_after": tb_hc,
                 "en_prompt": f"What is {meta['name']} ({meta['state']})?",
                 "en_completion": meta.get("description", ""),
                 "official_url": meta.get("official_url") or meta.get("apply_url") or "",
@@ -167,6 +178,7 @@ def load_records() -> tuple[list[dict], bool, dict | None]:
                 "eligibility_bpl": meta.get("eligibility_bpl"),
                 "eligibility_disability": meta.get("eligibility_disability"),
                 "in_hindi_curated": False,
+                "hindi_source": "Adaption Track B (hi-Deva-IN)" if tb_hc else "English CC-BY-4.0 Metadata",
             }
         )
 
@@ -201,6 +213,7 @@ def _record_core_text(rec: dict) -> str:
             rec["category"],
             rec["hi_prompt_before"],
             rec["hi_completion_before"],
+            rec["hi_prompt_after"] if not rec["in_hindi_curated"] else "",
             rec["en_prompt"],
             rec["en_completion"],
         ]
@@ -323,7 +336,7 @@ def main() -> None:
     )
 
     if has_adapted:
-        label = "post-audit v2 (`data/adapted_civic_schemes_hi_v2.csv`)" if (DATA_DIR / "adapted_civic_schemes_hi_v2.csv").exists() else "`data/adapted_civic_schemes_hi.csv`"
+        label = "post-audit v2 + Track B `hi-Deva-IN` (150/150 Hindi coverage)" if (DATA_DIR / "track_b_hi_mapped.json").exists() else "`data/adapted_civic_schemes_hi.csv`"
         st.success(
             f"✅ Adaption-enhanced dataset loaded ({label}). "
             "Responses below use your Adaption Adaptive Data output."
@@ -381,8 +394,8 @@ def main() -> None:
             else:
                 st.subheader(f"शीर्ष {len(matches)} संबंधित योजनाएं:")
                 for score, rec in matches:
-                    badge = "Adaption Enhanced" if (has_adapted and rec["hi_completion_after"]) else (
-                        "Hindi Baseline Seed" if rec["in_hindi_curated"] else "English CC-BY-4.0 Metadata"
+                    badge = rec.get("hindi_source") or (
+                        "Adaption Enhanced" if (has_adapted and rec["hi_completion_after"]) else "English CC-BY-4.0 Metadata"
                     )
                     with st.expander(
                         f"**{rec['scheme_name']}** · `{rec['state']}` · [{badge}]",
@@ -391,8 +404,9 @@ def main() -> None:
                         if rec["hi_completion_after"]:
                             st.markdown("#### ✨ Adaption-Enhanced Hindi Answer")
                             st.write(rec["hi_completion_after"])
-                            with st.expander("Compare with Baseline (Before Adaption)"):
-                                st.write(rec["hi_completion_before"])
+                            if rec["hi_completion_before"]:
+                                with st.expander("Compare with Baseline (Before Adaption)"):
+                                    st.write(rec["hi_completion_before"])
                         elif rec["hi_completion_before"]:
                             st.markdown("#### 📝 नागरिक उत्तर (Hindi Answer)")
                             st.write(rec["hi_completion_before"])

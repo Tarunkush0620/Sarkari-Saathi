@@ -37,8 +37,9 @@ Official welfare portals such as `myscheme.gov.in` and open government datasets 
 | `data/seed_civic_schemes_hi.csv` | Curated Hindi baseline `prompt,completion` CSV (ready for Adaption upload) | 50 |
 | `data/seed_civic_schemes_hi_bilingual.csv` | Hindi + English paired reference table with `slug`, `state`, `category`, and `official_url` | 50 |
 | `data/adapted_civic_schemes_hi.csv` | Track A: Adaption Adaptive Data CSV (`enhanced_prompt`, `enhanced_completion`, `persona_injection`) | 50 |
-| `data/adapted_civic_schemes_hi_v2.csv` | Track A post-audit cleaned v2 dataset with Hindi spelling fixes & human audit worksheet | 50 |
+| `data/adapted_civic_schemes_hi_v2.csv` | Track A post-audit cleaned v2 dataset (zero stray token leaks, 5 source-grounded corrections) | 50 |
 | `data/adapted_civic_schemes_localized_300.csv` | Track B: 150 schemes localized to India Hindi (`150 original` + `150 hi-Deva-IN`) | 300 |
+| `data/track_b_hi_mapped.json` | 150/150 Hungarian-matched Track B `hi-Deva-IN` responses powering full demo coverage | 150 |
 
 ---
 
@@ -81,7 +82,7 @@ Because the Adaption platform score is supporting evidence only, we built an ind
 | HTML / Scrape Artifact Rate (%) | 0.0% | 0.0% | 0.0% |
 | Near-Duplicate Prompt Pairs | 0 | 0 | +0 |
 | Overall Citizen Completeness (%) | 41.6% | 99.6% | +58.0% |
-| Numeric Fact Retention (%) | 100.0% | 83.5% | -16.5% |
+| Numeric Fact Retention (%) | 100.0% | 92.1% | -7.9% |
 
 *(Track B — 150 → 300 bilingual rows, `reports/track_b_evaluation.md`: `hi-Deva-IN` subset achieved **99.1% Citizen Completeness**, **100.0% Structured Formatting**, and **94.27% Devanagari Script Purity**, up from 22.8% completeness on the raw English seed.)*
 
@@ -120,18 +121,18 @@ pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 Features:
-- **Ask Assistant (Hybrid TF-IDF + Bilingual Retrieval):** Hindi, Hinglish, and English search across all 150 CC-BY-4.0 schemes + 50 curated Hindi Q&A pairs (`100.0%` Recall@1 on 15 unseen citizen queries).
+- **100% Hindi Coverage (150/150 Schemes):** Combines the 50 Track A post-audit `v2` answers with all 100 remaining schemes from Track B `hi-Deva-IN` localization (`data/track_b_hi_mapped.json`).
+- **Ask Assistant (Hybrid TF-IDF + Bilingual Retrieval):** Hindi, Hinglish, and English search across all 150 CC-BY-4.0 schemes (`100.0%` Recall@1 on 15 unseen citizen queries).
 - **Guided Eligibility Finder (`मेरे लिए योजना खोजें`):** Matches Central + State schemes by State/UT, Citizen Profile, BPL, Disability (≥40%), and Women-only filters, with a downloadable `.txt` checklist.
 - **Before vs. After Dataset Explorer Tab:** Interactive charts, Adaption metrics, and side-by-side row comparison.
-- Automatically loads post-audit v2 (`data/adapted_civic_schemes_hi_v2.csv`) when present.
 
 ---
 
 ## 6. Limitations & Human Audit Findings
 
-1. **Snapshot Currency & Web-Grounding Drift:** Source scheme benefits reflect the July 2026 CC-BY-4.0 snapshot, while Adaption's `hallucination_mitigation` web grounding occasionally updated or reframed legacy schemes (e.g., reframing the legacy OBC Pre-Matric Scholarship into the successor `PM-YASASVI` scheme). Citizens should always confirm current guidelines on `myscheme.gov.in` before applying.
-2. **Numeric Representation & Audit (`83.5%` Indian-Unit-Normalized Match):** Normalizing `लाख`/`करोड़`/`हजार` phrases raised measured retention from 75.2% to 83.5%; the remaining 14 flagged rows in `reports/human_audit_worksheet.md` reflect updated web-grounded amounts or paraphrased thresholds.
-3. **Language Polish:** Mechanical Hindi typos found on 3 rows (`ओबोसी`, `निर्दिृत`, `महत्वकांक्षी`) were fixed in `data/adapted_civic_schemes_hi_v2.csv`, while occasional English subheadings (`Eligibility Criteria`) remain for bilingual readability.
+1. **Snapshot Currency & Web-Grounding Drift:** Source scheme benefits reflect the July 2026 CC-BY-4.0 snapshot, while Adaption's `hallucination_mitigation` web grounding reframed or altered figures on 5 rows (`bhmnsp`, `bydbta`, `cbssc-tl`, `csspremsobcsi`, `akgbcsy`). We explicitly prepended verified CC-BY-4.0 `[स्रोत सत्यापन सुधार]` banners in `data/adapted_civic_schemes_hi_v2.csv`.
+2. **Numeric Representation & Audit (`92.1%` Post-Audit Retention):** Normalizing `लाख`/`करोड़`/`हजार` phrases and adding source-grounding banners brought retention from 75.2% → 83.5% → **92.1%**; remaining flagged diffs in `reports/human_audit_worksheet.md` are minor age/class shorthand paraphrases.
+3. **Multilingual Token-Leak Cleanup (`0` Remaining):** Auditing `v2` caught and repaired stray CJK/Cyrillic/Arabic/Telugu subtokens and spelling slips across 17 rows (verified `0` remaining stray leaks; 10-row stratified audit averages: **Factual Accuracy 4.9/5, Hindi Naturalness 5.0/5, Citizen Clarity 5.0/5, Actionability 4.9/5**).
 4. **Dialects vs. Standard Hindi:** Answers use standard Devanagari Hindi (`खड़ी बोली`), whereas rural users may speak regional dialects (Bhojpuri, Awadhi, Bundeli, Marwari, Chhattisgarhi).
 5. **Model Training:** This entry evaluates dataset quality directly across two Adaption tracks and uses hybrid retrieval in the demo rather than fine-tuning custom weights via AutoScientist.
 
