@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from core import filter_eligible_schemes, load_records, rank_records
+from core import REPORTS_DIR, filter_eligible_schemes, load_records, rank_records
 
 app = FastAPI(title="Sarkari Saathi · Sahayak-HI API", version="1.0.0")
 app.add_middleware(
@@ -74,12 +74,12 @@ def eligibility(
 
 @app.get("/api/eval")
 def evaluation() -> dict:
-    track_b = json.loads(Path("reports/eval/track_b_evaluation.json").read_text(encoding="utf-8"))
-    downstream = json.loads(Path("reports/eval/downstream_eval.json").read_text(encoding="utf-8"))
+    track_b = json.loads((REPORTS_DIR / "eval" / "track_b_evaluation.json").read_text(encoding="utf-8"))
+    downstream = json.loads((REPORTS_DIR / "eval" / "downstream_eval.json").read_text(encoding="utf-8"))
     return {"track_a": EVAL_SUMMARY, "track_b": track_b, "downstream": downstream}
 
 
-DIST_DIR = Path("web/dist")
+DIST_DIR = Path(__file__).resolve().parent / "web" / "dist"
 if DIST_DIR.exists():
     assets_dir = DIST_DIR / "assets"
     if assets_dir.exists():

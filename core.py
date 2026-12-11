@@ -11,8 +11,9 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-DATA_DIR = Path("data")
-REPORTS_DIR = Path("reports")
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+REPORTS_DIR = BASE_DIR / "reports"
 
 HI_EN_SYNONYMS: dict[str, list[str]] = {
     "घर": ["house", "housing", "awas", "आवास", "मकान", "निवास"],
