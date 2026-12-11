@@ -109,6 +109,13 @@ export default function App() {
       setSelectedSlug(localResults[0].slug);
     }
 
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocalHost) {
+      setApiMode('local');
+      return;
+    }
+
     const params = new URLSearchParams({
       q: trimmed,
       state: stateFilter,
@@ -116,7 +123,11 @@ export default function App() {
       top_k: '6',
     });
     fetch(`/api/search?${params.toString()}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('no-api'))))
+      .then((res) => {
+        const ct = res.headers.get('content-type') ?? '';
+        if (!res.ok || !ct.includes('application/json')) throw new Error('no-api');
+        return res.json();
+      })
       .then((data: { results?: SchemeRecord[] }) => {
         if (cancelled || !data.results) return;
         setApiMode('api');
