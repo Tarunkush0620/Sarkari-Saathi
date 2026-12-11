@@ -55,10 +55,14 @@ Official welfare portals such as `myscheme.gov.in` and open government datasets 
 ### Workspace Structure
 ```text
 Hackyard/
-├── app.py                     # Sahayak-HI Streamlit demo (Ask Assistant, Eligibility Finder, Eval)
+├── api.py                     # FastAPI backend serving TF-IDF API & TypeScript SPA
+├── app.py                     # Streamlit fallback UI (Ask Assistant, Eligibility Finder, Eval)
 ├── README.md                  # Challenge submission write-up
 ├── SUBMISSION_CHECKLIST.md    # Final verification & submission checklist
 ├── requirements.txt           # Python dependencies
+├── web/                       # React + TypeScript + Tailwind CSS frontend (Vite)
+│   ├── public/figures/        # Chart assets served by the SPA
+│   └── src/                   # Typed UI components, markdown renderer & client search
 ├── data/
 │   ├── seed/                  # Original CC-BY-4.0 metadata & baseline CSVs
 │   └── adapted/               # Track A & Track B Adaption exports + cleaned v2 datasets
@@ -144,12 +148,19 @@ Full breakdown: [reports/eval/downstream_eval.md](reports/eval/downstream_eval.m
 
 ---
 
-## 5. Interactive Assistant Demo
+## 5. Interactive Assistant Demo (TypeScript + FastAPI & Streamlit)
 
-Run the interactive **Sahayak-HI** Streamlit demo locally:
+### Option A — React + TypeScript + FastAPI App (Recommended)
 ```bash
 pip install -r requirements.txt
-python -m streamlit run app.py
+cd web && npm install && npm run build && cd ..
+python -B -m uvicorn api:app --host 0.0.0.0 --port 8000
+```
+Open `http://localhost:8000` (deployable on Vercel as a static TypeScript SPA using `web/` or full-stack with `api.py`).
+
+### Option B — Streamlit App
+```bash
+python -B -m streamlit run app.py
 ```
 Features:
 - **100% Hindi Coverage (150/150 Schemes):** Combines the 50 Track A post-audit `v2` answers with all 100 remaining schemes from Track B `hi-Deva-IN` localization (`data/adapted/track_b_hi_mapped.json`).

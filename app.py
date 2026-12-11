@@ -668,9 +668,12 @@ def main() -> None:
 
         chip_cols = st.columns(6)
         for idx, (label, full_q) in enumerate(SAMPLE_QUERIES):
-            if chip_cols[idx].button(label, key=f"chip_{idx}", use_container_width=True):
-                st.session_state.query_text = full_q
-                st.rerun()
+            chip_cols[idx].button(
+                label,
+                key=f"chip_{idx}",
+                use_container_width=True,
+                on_click=lambda q=full_q: st.session_state.__setitem__("query_text", q),
+            )
 
         st.markdown("")
         if query.strip():
